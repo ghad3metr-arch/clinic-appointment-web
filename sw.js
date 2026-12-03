@@ -1,35 +1,43 @@
-/* Root-scoped service worker for Tan Ara browser push notifications. */
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
-
-self.addEventListener('push', event => {
-  let data = { title: 'تن‌آرا', body: 'نوبت جدیدی ثبت شده است.' };
-  try {
-    data = event.data ? event.data.json() : data;
-  } catch (_) {
-    try { data = { ...data, body: event.data?.text() || data.body }; } catch (__) { /* use fallback */ }
-  }
-  event.waitUntil(self.registration.showNotification(data.title || 'تن‌آرا', {
-    body: data.body || '',
-    icon: '/tanara-logo.jpg',
-    badge: '/tanara-logo.jpg',
-    dir: 'rtl',
-    lang: 'fa',
-    tag: data.tag || 'tanara-booking',
-    data: { url: data.url || '/' }
-  }));
+'use strict';
+const CACHE_NAME = 'tanara-appointments-widget-v6';
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/icon.svg',
+  '/icon-192.png',
+  '/icon-512.png'
+];
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
-
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).then(response => {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put('/index.html', copy));
+      return response;
+    }).catch(() => caches.match('/index.html')));
+    return;
+  }
+  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
+    if (response.ok) {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+    }
+    return response;
+  })));
+});
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const url = event.notification.data?.url || '/';
-  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const client of list) {
-      if ('focus' in client) {
-        if ('navigate' in client) client.navigate(url).catch(() => {});
-        return client.focus();
-      }
-    }
-    return self.clients.openWindow(url);
+  event.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    for (const client of list) if ('focus' in client) return client.focus();
+    if (self.clients.openWindow) return self.clients.openWindow('/');
   }));
 });

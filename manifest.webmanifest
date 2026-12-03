@@ -1,22 +1,18 @@
 {
-  "id": "/",
-  "name": "تن‌آرا | مدیریت مرکز ماساژ",
-  "short_name": "تن‌آرا",
-  "description": "مدیریت نوبت‌ها و مراجعین مرکز ماساژ تن‌آرا",
+  "name": "دفتر نوبت‌های تن‌آرا",
+  "short_name": "نوبت تن‌آرا",
+  "description": "دفتر نوبت‌ها، مدیریت پرداخت‌ها و گزارش مالی تن‌آرا",
   "lang": "fa",
   "dir": "rtl",
-  "start_url": "/index.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f4f7f5",
-  "theme_color": "#1f6f5b",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7f6",
+  "theme_color": "#123b46",
   "icons": [
-    {
-      "src": "/tanara-logo.jpg",
-      "sizes": "any",
-      "type": "image/jpeg",
-      "purpose": "any"
-    }
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
   ]
 }
