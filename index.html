@@ -83,6 +83,32 @@
 #paymentForm #paymentAmount{font-size:20px;font-weight:700;min-height:54px;}
 @media(max-width:620px){.waitlist-form{grid-template-columns:1fr;}.waitlist-form .span2{grid-column:auto;}.waitlist-row{align-items:flex-start;flex-direction:column;}.waitlist-row .actions{margin-top:2px;}.week-finance-toolbar{justify-content:center;}.week-finance-toolbar #financeWeekLabel{width:100%;text-align:center;order:-1;}}
 
+
+/* 2026-12-06: single-name reminder page and seven-item Android navigation */
+.waitlist-form.reminder-form{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+.waitlist-form.reminder-form .form-actions{margin:0}
+.waitlist-row.reminder-row{align-items:center;flex-direction:row}
+.waitlist-row.reminder-row .waitlist-main{flex:1}
+.waitlist-row.reminder-row .actions{display:flex;gap:7px;flex-shrink:0}
+@media(max-width:820px){
+  .bottom-nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .bottom-nav button{font-size:8px;min-width:0}
+  .bottom-nav button span{font-size:17px}
+}
+@media(max-width:620px){
+  .waitlist-form.reminder-form{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .waitlist-row.reminder-row{align-items:center;flex-direction:row}
+  .waitlist-row.reminder-row .actions{margin-top:0}
+}
+@media(max-width:430px){
+  .bottom-nav button{font-size:7px}
+  .bottom-nav button span{font-size:16px}
+  .waitlist-form.reminder-form{grid-template-columns:1fr}
+  .waitlist-form.reminder-form .btn{width:100%}
+  .waitlist-row.reminder-row{align-items:flex-start;flex-direction:column}
+  .waitlist-row.reminder-row .actions{width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -152,17 +178,18 @@
   <section id="calendarView" class="view">
     <div class="panel"><div class="panel-head"><h3>تقویم و برنامهٔ هفتگی</h3><button class="btn btn-primary" id="calendarNewBtn">＋ ثبت نوبت</button></div><div class="toolbar"><button class="btn btn-ghost" id="weekPrev">هفتهٔ قبل</button><b id="weekTitle"></b><button class="btn btn-ghost" id="weekNext">هفتهٔ بعد</button><button class="btn btn-soft" id="weekNow">این هفته</button></div><div class="appointment-list" id="weekList"></div></div>
   </section>
-  <section id="allView" class="view">
+  <section id="reminderView" class="view">
     <div class="panel waitlist-panel">
-      <div class="panel-head"><h3>🕒 فهرست انتظار نوبت</h3><span class="small muted" id="waitlistCount">۰ نفر در انتظار</span></div>
-      <p class="small muted">نام افرادی را که تماس گرفته‌اند ولی هنوز برایشان زمان تعیین نکرده‌ای، اینجا ثبت کن. ثبت نام به‌تنهایی کافی است؛ شماره تماس اختیاری است.</p>
-      <form id="waitlistForm" class="waitlist-form">
-        <div class="field"><label for="waitlistName">نام مراجعه‌کننده *</label><input id="waitlistName" maxlength="80" required placeholder="نام و نام خانوادگی"></div>
-        <div class="form-actions span2"><button class="btn btn-primary" type="submit" id="saveWaitlistEntry">＋ افزودن به فهرست انتظار</button></div>
+      <div class="panel-head"><h3>🔔 یادآور</h3><span class="small muted" id="waitlistCount">۰ نام ثبت‌شده</span></div>
+      <p class="small muted">فقط نام فردی را که می‌خواهی بعداً برایش نوبت تعیین کنی وارد کن.</p>
+      <form id="waitlistForm" class="waitlist-form reminder-form">
+        <div class="field"><label for="waitlistName">نام فرد</label><input id="waitlistName" type="text" maxlength="80" required autocomplete="off" placeholder="نام فرد را بنویس"></div>
+        <button class="btn btn-primary" type="submit" id="saveWaitlistEntry">＋ افزودن نام</button>
       </form>
-      <div class="waitlist-toolbar"><strong>افراد منتظر نوبت</strong><select id="waitlistFilter" aria-label="فیلتر فهرست انتظار"><option value="waiting">فقط در انتظار</option><option value="all">نمایش همه</option></select></div>
       <div id="waitlistList" class="waitlist-list"></div>
     </div>
+  </section>
+  <section id="allView" class="view">
     <div class="panel"><div class="panel-head"><h3>همهٔ نوبت‌ها</h3><span class="small muted" id="allCount"></span></div><div class="toolbar"><div class="search"><input id="searchInput" placeholder="جست‌وجوی نام، شماره یا خدمت…"></div><div class="filter"><select id="statusFilter"><option value="all">همهٔ وضعیت‌ها</option><option value="booked">رزرو شده</option><option value="confirmed">تأیید شده</option><option value="done">انجام شده</option><option value="cancelled">لغو شده</option><option value="noshow">عدم مراجعه</option></select></div><div class="filter"><select id="periodFilter"><option value="all">همهٔ تاریخ‌ها</option><option value="upcoming">امروز و آینده</option><option value="past">گذشته</option></select></div></div><div class="appointment-list" id="allList"></div></div>
   </section>
   <section id="financeView" class="view">
@@ -198,7 +225,7 @@
   </section>
   <div class="footer-note">تقویم هجری شمسی · آغاز هفته: شنبه · زمان‌بندی بر اساس ساعت تهران</div>
 </div>
-<nav class="bottom-nav" id="bottomNav"><button data-view="homeView" class="active"><span>⌂</span>خانه</button><button data-view="calendarView"><span>▦</span>تقویم</button><button id="navNew"><span>＋</span>نوبت جدید</button><button data-view="allView"><span>☷</span>نوبت‌ها</button><button data-view="financeView"><span>﷼</span>مالی</button><button data-view="settingsView"><span>⚙</span>تنظیمات</button></nav>
+<nav class="bottom-nav" id="bottomNav"><button data-view="homeView" class="active"><span>⌂</span>خانه</button><button data-view="calendarView"><span>▦</span>تقویم</button><button id="navNew"><span>＋</span>نوبت جدید</button><button data-view="allView"><span>☷</span>نوبت‌ها</button><button data-view="reminderView" aria-label="یادآور"><span>◷</span>یادآور</button><button data-view="financeView"><span>﷼</span>مالی</button><button data-view="settingsView"><span>⚙</span>تنظیمات</button></nav>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h3 id="modalTitle">ثبت نوبت جدید</h3><button class="icon-btn" id="closeModal">×</button></div><form id="apptForm"><input type="hidden" id="apptId"><input type="hidden" id="apptWaitlistId"><div class="formgrid">
   <div class="field"><label for="clientName">نام مراجعه‌کننده *</label><input id="clientName" required maxlength="80" placeholder="نام و نام خانوادگی"></div>
   <div class="field"><label for="clientPhone">شماره تماس</label><input id="clientPhone" inputmode="tel" maxlength="20" placeholder="09…"></div>
@@ -214,7 +241,7 @@
 <div class="modal-backdrop date-picker-backdrop" id="datePickerBackdrop" aria-hidden="true"><div class="modal date-picker-modal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><div class="date-picker-head"><strong id="pickerTitle">انتخاب تاریخ شمسی</strong><div class="date-picker-nav"><button type="button" class="icon-btn" id="pickerPrev" aria-label="ماه قبل">›</button><button type="button" class="icon-btn" id="pickerNext" aria-label="ماه بعد">‹</button><button type="button" class="icon-btn" id="pickerClose" aria-label="بستن">×</button></div></div><div class="date-picker-grid" id="pickerGrid"></div><div class="picker-footer"><button type="button" class="btn btn-soft" id="pickerToday">امروز</button><span class="small muted" id="pickerSelectedText"></span></div></div></div>
 <div class="modal-backdrop payment-backdrop" id="paymentBackdrop" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="paymentTitle"><div class="modal-head"><h3 id="paymentTitle">ثبت پرداخت جلسه</h3><button class="icon-btn" type="button" id="closePayment">×</button></div><div id="paymentAppointmentInfo" class="small muted"></div><form id="paymentForm">
   <input type="hidden" id="paymentAppointmentId">
-  <div class="field span2"><label for="paymentAmount">مبلغ دریافتی (تومان)</label><input id="paymentAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="فقط مبلغ دریافتی را وارد کن" required></div>
+  <div class="field span2"><label for="paymentAmount">مبلغ پرداختی (تومان)</label><input id="paymentAmount" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" placeholder="مثلاً ۵۰۰" required></div>
   <input type="hidden" id="paymentMethod" value="ثبت ساده">
   <input type="hidden" id="paymentDate">
   <input type="hidden" id="paymentNote" value="">
@@ -263,23 +290,18 @@ const $=id=>document.getElementById(id);
 
 function renderWaitlist(){
   const box=$('waitlistList');if(!box)return;
-  const pending=(waitlist||[]).filter(x=>x.status!=='booked').length;
-  $('waitlistCount').textContent=faNum(pending)+' نفر در انتظار';
-  const mode=$('waitlistFilter')?.value||'waiting';
-  const rows=(waitlist||[]).filter(x=>mode==='all'||x.status!=='booked').sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
-  box.innerHTML=rows.length?rows.map(item=>{
-    const booked=item.status==='booked';
-    const linked=booked?(appointments||[]).find(a=>String(a.id)===String(item.appointmentId)):null;
-    return `<article class="waitlist-row ${booked?'is-booked':''}"><div class="waitlist-main"><strong>${esc(item.name)}</strong><span class="waitlist-state ${booked?'booked':'waiting'}">${booked?'نوبت ثبت شده':'در انتظار نوبت'}</span><small>${item.phone?esc(item.phone)+' · ':''}ثبت در ${esc(jalStr(String(item.createdAt).slice(0,10)))}</small>${item.note?`<small>توضیح: ${esc(item.note)}</small>`:''}${linked?`<small>زمان تعیین‌شده: ${esc(jalStr(linked.date))} · ${esc(linked.time)}</small>`:''}</div><div class="actions">${booked?(linked?`<button class="mini edit" data-wait-action="open" data-id="${esc(item.id)}">مشاهدهٔ نوبت</button>`:'<span class="small muted">نوبت پیوندشده حذف شده</span>'):`<button class="mini confirm" data-wait-action="book" data-id="${esc(item.id)}">تعیین زمان نوبت</button><button class="mini edit" data-wait-action="edit" data-id="${esc(item.id)}">ویرایش</button>`}<button class="mini cancel" data-wait-action="delete" data-id="${esc(item.id)}">حذف</button></div></article>`;
-  }).join(''):emptyHtml(mode==='all'?'فهرست انتظار خالی است':'فعلاً کسی در انتظار نوبت نیست','نام افرادی را که تماس می‌گیرند اینجا ثبت کن.');
+  const rows=(waitlist||[]).filter(x=>x.status!=='booked').sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+  $('waitlistCount').textContent=faNum(rows.length)+' نام ثبت‌شده';
+  box.innerHTML=rows.length?rows.map(item=>
+    `<article class="waitlist-row reminder-row"><div class="waitlist-main"><strong>${esc(item.name)}</strong></div><div class="actions"><button class="mini confirm" data-wait-action="book" data-id="${esc(item.id)}">تعیین زمان نوبت</button><button class="mini cancel" data-wait-action="delete" data-id="${esc(item.id)}">حذف</button></div></article>`
+  ).join(''):emptyHtml('فهرست یادآور خالی است','نام فرد را در کادر بالا وارد کن.');
 }
-function addWaitlistEntry(e){e.preventDefault();const name=$('waitlistName').value.trim();if(!name){toast('نام مراجعه‌کننده را وارد کن.');$('waitlistName').focus();return;}const now=new Date().toISOString();waitlist.push({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,status:'waiting',appointmentId:null,createdAt:now,updatedAt:now});$('waitlistForm').reset();saveData();renderWaitlist();toast('نام به فهرست انتظار اضافه شد.');}
+function addWaitlistEntry(e){e.preventDefault();const name=$('waitlistName').value.trim();if(!name){toast('نام فرد را وارد کن.');$('waitlistName').focus();return;}const now=new Date().toISOString();const entry={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,status:'waiting',appointmentId:null,createdAt:now,updatedAt:now};waitlist.push(entry);if(!saveData()){waitlist=waitlist.filter(x=>String(x.id)!==String(entry.id));return;}$('waitlistForm').reset();renderWaitlist();toast('نام به یادآور اضافه شد.');}
 function editWaitlistEntry(id){const item=waitlist.find(x=>String(x.id)===String(id));if(!item)return;const name=prompt('نام مراجعه‌کننده',item.name);if(name===null)return;if(!name.trim()){toast('نام نمی‌تواند خالی باشد.');return;}item.name=name.trim();item.updatedAt=new Date().toISOString();saveData();renderWaitlist();toast('نام در فهرست انتظار ویرایش شد.');}
 function deleteWaitlistEntry(id){const item=waitlist.find(x=>String(x.id)===String(id));if(!item)return;if(!confirm(`«${item.name}» از فهرست انتظار حذف شود؟`))return;deletedWaitlistIds.push(String(item.id));waitlist=waitlist.filter(x=>String(x.id)!==String(id));saveData();renderWaitlist();toast('مورد از فهرست انتظار حذف شد.');}
 function openWaitlistAppointment(id){const item=waitlist.find(x=>String(x.id)===String(id));if(!item)return;if(item.status==='booked'&&item.appointmentId){const appt=appointments.find(a=>String(a.id)===String(item.appointmentId));if(appt){openModal(appt.date,appt.id);return;}}openModal(todayTehran());$('clientName').value=item.name;$('clientPhone').value='';$('service').value='';$('notes').value='';$('apptWaitlistId').value=item.id;$('apptDate').value=jalStr(todayTehran());$('apptTime').value='';toast('نام وارد شد؛ تاریخ و ساعت دلخواه را خودت تعیین کن.');}
 function updateWaitlistFromAppointment(a){if(!a?.waitlistEntryId)return;const item=waitlist.find(x=>String(x.id)===String(a.waitlistEntryId));if(!item)return;if(a.status==='cancelled'){item.status='waiting';item.appointmentId=null;}else{item.status='booked';item.appointmentId=String(a.id);}item.updatedAt=new Date().toISOString();}
 $('waitlistForm').addEventListener('submit',addWaitlistEntry);
-$('waitlistFilter').addEventListener('change',renderWaitlist);
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-wait-action]');if(!btn)return;const id=btn.dataset.id,action=btn.dataset.waitAction;if(action==='book'||action==='open')openWaitlistAppointment(id);if(action==='edit')editWaitlistEntry(id);if(action==='delete')deleteWaitlistEntry(id);});
 
 function normalizeAppointment(a){return{...a,payments:Array.isArray(a?.payments)?a.payments:[]};}
@@ -354,7 +376,7 @@ function renderFinance(){
 $('financeYear').addEventListener('change',renderFinance);$('financeMonth').addEventListener('change',renderFinance);$('financeWeekPrev').onclick=()=>{financeWeekStart=shiftIso(financeWeekStart,-7);renderFinance();};$('financeWeekNext').onclick=()=>{financeWeekStart=shiftIso(financeWeekStart,7);renderFinance();};$('financeWeekNow').onclick=()=>{let t=todayTehran();financeWeekStart=shiftIso(t,-dayOfWeek(t));renderFinance();};
 function renderSettings(){ $('businessName').value=settings.businessName||'';if($('settingsCloudState'))$('settingsCloudState').textContent=cloudReady?'همگام‌سازی فعال است':'ورود به حساب لازم است';if($('settingsCloudEmail'))$('settingsCloudEmail').textContent=currentCloudUser?'حساب: '+(currentCloudUser.email||''):'';$('workStart').value=settings.workStart||'08:00';$('workEnd').value=settings.workEnd||'22:00';$('workdayChecks').innerHTML=WEEKDAYS.map((d,i)=>`<label class="daycheck"><input type="checkbox" data-workday="${i}" ${settings.workdays?.[i]?'checked':''}>${d}</label>`).join('');$('notifyState').textContent=('Notification'in window)?(Notification.permission==='granted'?' · اعلان فعال است':Notification.permission==='denied'?' · اعلان در مرورگر مسدود است':' · هنوز اجازه داده نشده'):' · اعلان در این مرورگر پشتیبانی نمی‌شود';}
 function render(){renderHome();renderCalendar();renderWeek();renderAll();renderWaitlist();renderFinance();renderSettings();}
-function switchView(view){activeView=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('.bottom-nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='homeView')document.querySelector('.grid').style.display='grid';else document.querySelector('.grid').style.display='none';if(view==='calendarView')renderWeek();if(view==='allView'){renderAll();renderWaitlist();}if(view==='financeView')renderFinance();window.scrollTo({top:0,behavior:'smooth'});}
+function switchView(view){activeView=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('.bottom-nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='homeView')document.querySelector('.grid').style.display='grid';else document.querySelector('.grid').style.display='none';if(view==='calendarView')renderWeek();if(view==='allView')renderAll();if(view==='reminderView')renderWaitlist();if(view==='financeView')renderFinance();window.scrollTo({top:0,behavior:'smooth'});}
 function openModal(date=selectedIso,id=null){$('apptForm').reset();$('apptId').value='';$('apptWaitlistId').value='';$('modalTitle').textContent='ثبت نوبت جدید';$('deleteAppt').classList.add('hide');$('apptDate').value=jalStr(date);$('apptTime').value='09:00';$('duration').value='60';$('reminder').value='30';$('apptStatus').value='booked';$('conflictText').textContent='';if(id){let a=appointments.find(x=>x.id===id);if(!a)return;$('modalTitle').textContent='ویرایش نوبت';$('apptId').value=a.id;$('clientName').value=a.name;$('clientPhone').value=a.phone||'';$('apptDate').value=jalStr(a.date);$('apptTime').value=canonicalTime(a.time)||'09:00';$('service').value=a.service||'';$('duration').value=a.duration||60;$('price').value=a.price||'';$('apptStatus').value=a.status;$('reminder').value=String(a.reminder??30);$('notes').value=a.notes||'';$('apptWaitlistId').value=a.waitlistEntryId||'';$('deleteAppt').classList.remove('hide');} $('modalBackdrop').classList.add('show');setTimeout(()=>$('clientName').focus(),80);}
 function closeModal(){$('modalBackdrop').classList.remove('show');}
 function checkConflict(a){let start=a.time.split(':').reduce((h,m)=>h*60+Number(m),0),end=start+Number(a.duration||60);return appointments.filter(x=>x.date===a.date&&x.id!==a.id&&x.status!=='cancelled').filter(x=>{let xs=x.time.split(':').reduce((h,m)=>h*60+Number(m),0),xe=xs+Number(x.duration||60);return start<xe&&xs<end;});}
@@ -371,7 +393,7 @@ function paymentDateDisplay(a){$('paymentValidationText').textContent='فقط م
 function renderPaymentHistory(a){let rows=Array.isArray(a.payments)?a.payments:[];$('paymentHistory').innerHTML=rows.length?rows.slice().sort((x,y)=>String(y.createdAt||'').localeCompare(String(x.createdAt||''))).map(p=>`<div class="payment-row"><div><b>${fmtMoney(p.amount)}</b><div class="meta">${esc(jalStr(p.date)||'')} · ${esc(p.method||'نقدی')}${p.note?' · '+esc(p.note):''}</div></div><button type="button" class="mini cancel" data-action="removePayment" data-id="${esc(a.id)}" data-payment-id="${esc(p.id)}">حذف</button></div>`).join(''):'<div class="empty">هنوز پرداختی برای این جلسه ثبت نشده است.</div>';}
 function openPaymentModal(id){let a=appointments.find(x=>String(x.id)===String(id));if(!a)return;a.payments=Array.isArray(a.payments)?a.payments:[];$('paymentAppointmentId').value=a.id;$('paymentAppointmentInfo').textContent=a.name+' · '+(a.service||'خدمت ثبت نشده')+' · '+longJal(a.date);$('paymentAmount').value='';$('paymentMethod').value='ثبت ساده';$('paymentDate').value=jalStr(todayTehran());$('paymentNote').value='';paymentDateDisplay(a);renderPaymentHistory(a);$('paymentBackdrop').classList.add('show');$('paymentBackdrop').setAttribute('aria-hidden','false');}
 function closePaymentModal(){$('paymentBackdrop').classList.remove('show');$('paymentBackdrop').setAttribute('aria-hidden','true');}
-let paymentSubmitting=false,lastPaymentSubmitAt=0;$('paymentForm').addEventListener('submit',e=>{e.preventDefault();if(paymentSubmitting||Date.now()-lastPaymentSubmitAt<1200)return;let id=$('paymentAppointmentId').value,a=appointments.find(x=>String(x.id)===String(id));if(!a)return;let amountText=latinNum($('paymentAmount').value).replace(/[^0-9]/g,''),amount=Number(amountText),date=jalToIsoInput($('paymentDate').value);if(!amountText||!Number.isFinite(amount)||!Number.isInteger(amount)||amount<=0){toast('مبلغ پرداختی را به‌صورت عدد صحیح و بیشتر از صفر وارد کن.');$('paymentAmount').focus();return;}if(!date){toast('تاریخ دریافت معتبر نیست؛ مانند ۱۴۰۵/۰۸/۱۷ وارد کن.');$('paymentDate').focus();return;}paymentSubmitting=true;lastPaymentSubmitAt=Date.now();$('savePayment').disabled=true;try{a.price=Math.max(0,Number(a.price)||0,paidTotal(a)+amount);a.payments=Array.isArray(a.payments)?a.payments:[];a.payments.push({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),amount,date,method:$('paymentMethod').value,note:$('paymentNote').value.trim(),createdAt:new Date().toISOString()});a.updatedAt=new Date().toISOString();saveData();render();paymentDateDisplay(a);renderPaymentHistory(a);$('paymentAmount').value='';$('paymentNote').value='';toast('پرداخت ثبت شد.');}finally{paymentSubmitting=false;$('savePayment').disabled=false;}});
+let paymentSubmitting=false,lastPaymentSubmitAt=0;$('paymentForm').addEventListener('submit',e=>{e.preventDefault();if(paymentSubmitting||Date.now()-lastPaymentSubmitAt<1200)return;let id=$('paymentAppointmentId').value,a=appointments.find(x=>String(x.id)===String(id));if(!a)return;let amountText=latinNum($('paymentAmount').value).replace(/[\s,٬]/g,'').trim(),amount=Number(amountText),date=jalToIsoInput($('paymentDate').value);if(!/^\d+$/.test(amountText)||!Number.isSafeInteger(amount)||amount<=0){toast('یک مبلغ صحیح و مثبت وارد کن؛ مثلاً ۵۰۰.');$('paymentAmount').focus();return;}if(!date){toast('تاریخ دریافت معتبر نیست؛ مانند ۱۴۰۵/۰۸/۱۷ وارد کن.');$('paymentDate').focus();return;}paymentSubmitting=true;lastPaymentSubmitAt=Date.now();$('savePayment').disabled=true;try{const oldPrice=a.price,oldPayments=Array.isArray(a.payments)?a.payments.slice():[];a.price=Math.max(0,Number(a.price)||0,paidTotal(a)+amount);a.payments=oldPayments.concat([{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),amount,date,method:'ثبت ساده',note:'',createdAt:new Date().toISOString()}]);a.updatedAt=new Date().toISOString();if(!saveData()){a.price=oldPrice;a.payments=oldPayments;return;}render();paymentDateDisplay(a);renderPaymentHistory(a);$('paymentAmount').value='';toast('پرداخت ثبت شد.');}finally{paymentSubmitting=false;$('savePayment').disabled=false;}});
 $('openApptDatePicker').onclick=()=>openDatePicker('apptDate');$('openPaymentDatePicker').onclick=()=>openDatePicker('paymentDate');$('pickerPrev').onclick=()=>moveDatePicker(-1);$('pickerNext').onclick=()=>moveDatePicker(1);$('pickerToday').onclick=selectPickerToday;$('pickerClose').onclick=closeDatePicker;$('datePickerBackdrop').addEventListener('click',e=>{if(e.target===$('datePickerBackdrop'))closeDatePicker();});$('pickerGrid').addEventListener('click',e=>{let b=e.target.closest('[data-picker-date]');if(!b)return;let iso=b.dataset.pickerDate;$(pickerTarget).value=jalStr(iso);$(pickerTarget).dispatchEvent(new Event('change',{bubbles:true}));closeDatePicker();});
 $('closePayment').onclick=closePaymentModal;$('cancelPayment').onclick=closePaymentModal;$('paymentBackdrop').addEventListener('click',e=>{if(e.target===$('paymentBackdrop'))closePaymentModal();});
 $('apptDate').addEventListener('blur',()=>{let iso=jalToIsoInput($('apptDate').value);if(iso)$('apptDate').value=jalStr(iso);});$('paymentDate').addEventListener('blur',()=>{let iso=jalToIsoInput($('paymentDate').value);if(iso)$('paymentDate').value=jalStr(iso);});
