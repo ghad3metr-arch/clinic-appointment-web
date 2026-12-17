@@ -223,9 +223,11 @@
         <input type="hidden" id="contactId">
         <div class="field"><label for="contactName">نام و نام خانوادگی</label><input id="contactName" maxlength="100" placeholder="مثلاً علی رضایی" required></div>
         <div class="field"><label for="contactPhone">شماره موبایل</label><input id="contactPhone" type="tel" inputmode="tel" maxlength="20" placeholder="۰۹۱۲۱۲۳۴۵۶۷" required></div>
+        <div class="field"><label for="contactJob">شغل</label><input id="contactJob" maxlength="100" placeholder="مثلاً پزشک، پرستار، مهندس"></div>
+        <div class="field span2"><label for="contactProblem">مشکل / علت مراجعه</label><textarea id="contactProblem" rows="2" maxlength="1000" placeholder="یادداشت مشکل یا علت مراجعه"></textarea></div>
         <div class="form-actions span2"><button class="btn btn-primary" type="submit" id="saveContact">ذخیره مخاطب</button><button class="btn btn-ghost hide" type="button" id="cancelContactEdit">انصراف از ویرایش</button></div>
       </form>
-      <div class="toolbar"><div class="search"><input id="contactsSearch" placeholder="جست‌وجوی نام یا شماره…"></div></div>
+      <div class="toolbar"><div class="search"><input id="contactsSearch" placeholder="جست‌وجوی نام، شماره، شغل یا مشکل…"></div></div>
       <div id="contactsList" class="sms-customer-list"><div class="empty">هنوز مخاطبی ثبت نشده است.</div></div>
     </div>
   </section>
@@ -439,7 +441,7 @@ $('apptDate').addEventListener('blur',()=>{let iso=jalToIsoInput($('apptDate').v
 attachTime24($('apptTime'));attachTime24($('workStart'));attachTime24($('workEnd'));
 const SERVICE_DURATIONS=[[/ماساژ\s*ریلکسی\s*۵۰|ماساژ\s*ریلکسی\s*50/i,50],[/ماساژ\s*ریلکسی\s*۹۰|ماساژ\s*ریلکسی\s*90/i,90],[/سنگ\s*داغ/i,60],[/درمانی/i,45],[/دیپ\s*تیشو/i,50],[/ورزشی/i,50],[/چهار\s*دست|four\s*hand/i,60],[/حجامت|فصد\s*خون/i,20],[/زالودرمانی/i,60]];
 $('service').addEventListener('change',()=>{let name=latinNum($('service').value);let found=SERVICE_DURATIONS.find(([re])=>re.test(name));if(found)$('duration').value=found[1];});
-$('apptForm').addEventListener('submit',e=>{e.preventDefault();let iso=jalToIsoInput($('apptDate').value);if(!iso){toast('تاریخ شمسی معتبر نیست؛ مانند ۱۴۰۵/۰۸/۱۷ وارد کن.');$('apptDate').focus();return;}let time=canonicalTime($('apptTime').value);if(!time){toast('ساعت را به شکل ۲۴ ساعته و دقیق وارد کن؛ نمونه ۱۳:۴۵.');$('apptTime').focus();return;}let id=$('apptId').value||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7));let previous=appointments.find(x=>x.id===id)||{};let a={...previous,id,name:$('clientName').value.trim(),phone:$('clientPhone').value.trim(),date:iso,time,service:$('service').value.trim(),duration:Number($('duration').value)||60,price:Number($('price').value)||0,status:$('apptStatus').value,reminder:Number($('reminder').value)||0,notes:$('notes').value.trim(),waitlistEntryId:$('apptWaitlistId').value||previous.waitlistEntryId||null,payments:Array.isArray(previous.payments)?previous.payments:[],updatedAt:new Date().toISOString()};if(!a.name){toast('نام مراجعه‌کننده را وارد کن.');return;}let paid=paidTotal(a);if(a.price<paid){toast('مبلغ کل جلسه نمی‌تواند از پرداخت‌های ثبت‌شده کمتر باشد.');return;}let conflicts=checkConflict(a);if(conflicts.length&&!confirm('این ساعت با نوبت '+conflicts.map(x=>x.name+' ('+x.time+')').join(' و ')+' تداخل دارد. با این حال ذخیره شود؟'))return;let ix=appointments.findIndex(x=>x.id===id);if(ix>=0)appointments[ix]=a;else appointments.push(a);updateWaitlistFromAppointment(a);saveData();selectedIso=iso;let j=gregToJal(iso);calYear=j.jy;calMonth=j.jm;render();closeModal();toast(ix>=0?'نوبت ویرایش شد.':'نوبت با موفقیت ثبت شد.');});
+$('apptForm').addEventListener('submit',e=>{e.preventDefault();let iso=jalToIsoInput($('apptDate').value);if(!iso){toast('تاریخ شمسی معتبر نیست؛ مانند ۱۴۰۵/۰۸/۱۷ وارد کن.');$('apptDate').focus();return;}let time=canonicalTime($('apptTime').value);if(!time){toast('ساعت را به شکل ۲۴ ساعته و دقیق وارد کن؛ نمونه ۱۳:۴۵.');$('apptTime').focus();return;}let id=$('apptId').value||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7));let previous=appointments.find(x=>x.id===id)||{};let a={...previous,id,name:$('clientName').value.trim(),phone:$('clientPhone').value.trim(),date:iso,time,service:$('service').value.trim(),duration:Number($('duration').value)||60,price:Number($('price').value)||0,status:$('apptStatus').value,reminder:Number($('reminder').value)||0,notes:$('notes').value.trim(),waitlistEntryId:$('apptWaitlistId').value||previous.waitlistEntryId||null,payments:Array.isArray(previous.payments)?previous.payments:[],updatedAt:new Date().toISOString()};if(!a.name){toast('نام مراجعه‌کننده را وارد کن.');return;}let paid=paidTotal(a);if(a.price<paid){toast('مبلغ کل جلسه نمی‌تواند از پرداخت‌های ثبت‌شده کمتر باشد.');return;}let conflicts=checkConflict(a);if(conflicts.length&&!confirm('این ساعت با نوبت '+conflicts.map(x=>x.name+' ('+x.time+')').join(' و ')+' تداخل دارد. با این حال ذخیره شود؟'))return;let ix=appointments.findIndex(x=>x.id===id);if(ix>=0)appointments[ix]=a;else appointments.push(a);upsertAppointmentContact(a.name,a.phone);updateWaitlistFromAppointment(a);saveData();if(activeView==='contactsView')renderContacts();if(activeView==='smsView')renderSmsCustomers();selectedIso=iso;let j=gregToJal(iso);calYear=j.jy;calMonth=j.jm;render();closeModal();toast(ix>=0?'نوبت ویرایش شد.':'نوبت با موفقیت ثبت شد.');});
 $('deleteAppt').addEventListener('click',()=>{let id=$('apptId').value;if(!id)return;if(confirm('این نوبت به‌طور کامل حذف شود؟')){const removed=appointments.find(a=>String(a.id)===String(id));if(removed?.waitlistEntryId){const wi=waitlist.find(x=>String(x.id)===String(removed.waitlistEntryId));if(wi){wi.status='waiting';wi.appointmentId=null;wi.updatedAt=new Date().toISOString();}}deletedAppointmentIds.push(String(id));appointments=appointments.filter(a=>a.id!==id);saveData();render();closeModal();toast('نوبت حذف شد.');}});
 document.addEventListener('click',e=>{let action=e.target.closest('[data-action]');if(action){let id=action.dataset.id,a=appointments.find(x=>String(x.id)===String(id));if(!a)return;if(action.dataset.action==='edit')openModal(a.date,id);if(action.dataset.action==='pay')openPaymentModal(id);if(action.dataset.action==='removePayment'){if(confirm('این رکورد پرداخت حذف شود؟')){a.payments=(a.payments||[]).filter(p=>String(p.id)!==String(action.dataset.paymentId));a.updatedAt=new Date().toISOString();saveData();render();openPaymentModal(id);toast('رکورد پرداخت حذف شد.');}}if(action.dataset.action==='confirm'){a.status='confirmed';a.updatedAt=new Date().toISOString();saveData();render();toast('نوبت تأیید شد.');}if(action.dataset.action==='done'){a.status='done';a.updatedAt=new Date().toISOString();saveData();render();toast('وضعیت نوبت: انجام شد؛ ثبت پرداخت برای آن فعال شد.');}if(action.dataset.action==='noshow'){if(confirm('وضعیت این نوبت به «عدم مراجعه» تغییر کند؟')){a.status='noshow';a.updatedAt=new Date().toISOString();saveData();render();toast('عدم مراجعه ثبت شد.');}}if(action.dataset.action==='cancel'){if(confirm('این نوبت لغو شود؟')){a.status='cancelled';a.updatedAt=new Date().toISOString();updateWaitlistFromAppointment(a);saveData();render();toast('نوبت لغو شد.');}}return;}let day=e.target.closest('[data-date]');if(day){selectedIso=day.dataset.date;let j=gregToJal(selectedIso);calYear=j.jy;calMonth=j.jm;renderCalendar();}});
 $('newTopBtn').onclick=()=>openModal(todayTehran());$('heroNewBtn').onclick=()=>openModal(selectedIso);$('calendarNewBtn').onclick=()=>openModal(selectedIso);$('addSelectedBtn').onclick=()=>openModal(selectedIso);$('navNew').onclick=()=>openModal(selectedIso);$('heroTodayBtn').onclick=()=>{switchView('homeView');$('todayPanel').scrollIntoView({behavior:'smooth'});};$('closeModal').onclick=closeModal;$('cancelModal').onclick=closeModal;$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))closeModal();});$('prevMonth').onclick=()=>{calMonth--;if(calMonth<1){calMonth=12;calYear--;}renderCalendar();};$('nextMonth').onclick=()=>{calMonth++;if(calMonth>12){calMonth=1;calYear++;}renderCalendar();};$('weekPrev').onclick=()=>{weekStart=shiftIso(weekStart,-7);renderWeek();};$('weekNext').onclick=()=>{weekStart=shiftIso(weekStart,7);renderWeek();};$('weekNow').onclick=()=>{let t=todayTehran();weekStart=shiftIso(t,-dayOfWeek(t));renderWeek();};
@@ -462,12 +464,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDatePicker();c
 // Persistent patient contact directory (stored in synced settings and included in backup)
 function normalizeContactName(v){return String(v||'').trim().replace(/\s+/g,' ');}
 function normalizeContactPhone(v){return latinNum(String(v||'').trim()).replace(/[^0-9+]/g,'');}
+// Automatically add/update the patient contact whenever an appointment is saved.
+// Phone digits are the unique key, so editing an appointment never creates duplicates.
+function upsertAppointmentContact(nameValue,phoneValue){
+  const name=normalizeContactName(nameValue),phone=normalizeContactPhone(phoneValue),digits=phone.replace(/\D/g,'');
+  if(name.length<2||digits.length<8||digits.length>15)return false;
+  settings.contacts=Array.isArray(settings.contacts)?settings.contacts:[];
+  const existing=settings.contacts.find(c=>normalizeContactPhone(c.phone).replace(/\D/g,'')===digits);
+  const now=new Date().toISOString();
+  if(existing){
+    const changed=existing.name!==name||normalizeContactPhone(existing.phone)!==phone;
+    if(changed){existing.name=name;existing.phone=phone;existing.updatedAt=now;settingsUpdatedAt=now;}
+    return changed;
+  }
+  settings.contacts.push({id:'ct_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,phone,createdAt:now,updatedAt:now});
+  settingsUpdatedAt=now;
+  return true;
+}
 function renderContacts(){
   const list=Array.isArray(settings.contacts)?settings.contacts:[];
   $('contactsCount').textContent=faNum(list.length)+' مخاطب';
   const q=String($('contactsSearch')?.value||'').trim().toLocaleLowerCase('fa');
-  const filtered=list.filter(c=>!q||(c.name+' '+c.phone).toLocaleLowerCase('fa').includes(q));
-  $('contactsList').innerHTML=filtered.length?filtered.slice().sort((a,b)=>a.name.localeCompare(b.name,'fa')).map(c=>`<div class="contacts-row"><div class="contacts-main"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></div><div class="contacts-actions"><button type="button" class="contacts-edit" data-contact-edit="${esc(c.id)}">ویرایش</button><button type="button" class="contacts-delete" data-contact-delete="${esc(c.id)}">حذف</button></div></div>`).join(''):'<div class="empty">'+(list.length?'مخاطبی با این مشخصات پیدا نشد.':'هنوز مخاطبی ثبت نشده است.')+'</div>' ;
+  const filtered=list.filter(c=>!q||(c.name+' '+c.phone+' '+(c.job||'')+' '+(c.problem||'')).toLocaleLowerCase('fa').includes(q));
+  $('contactsList').innerHTML=filtered.length?filtered.slice().sort((a,b)=>a.name.localeCompare(b.name,'fa')).map(c=>`<div class="contacts-row"><div class="contacts-main"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small>${c.job?`<small>شغل: ${esc(c.job)}</small>`:''}${c.problem?`<small>مشکل: ${esc(c.problem)}</small>`:''}</div><div class="contacts-actions"><button type="button" class="contacts-edit" data-contact-edit="${esc(c.id)}">ویرایش</button><button type="button" class="contacts-delete" data-contact-delete="${esc(c.id)}">حذف</button></div></div>`).join(''):'<div class="empty">'+(list.length?'مخاطبی با این مشخصات پیدا نشد.':'هنوز مخاطبی ثبت نشده است.')+'</div>' ;
 }
 function resetContactForm(){ $('contactForm').reset();$('contactId').value='';$('saveContact').textContent='ذخیره مخاطب';$('cancelContactEdit').classList.add('hide');}
 $('contactForm').addEventListener('submit',e=>{
@@ -476,14 +495,15 @@ $('contactForm').addEventListener('submit',e=>{
   settings.contacts=Array.isArray(settings.contacts)?settings.contacts:[];
   const duplicate=settings.contacts.find(c=>c.id!==id&&normalizeContactPhone(c.phone).replace(/\D/g,'')===digits);
   if(duplicate){toast('این شماره قبلاً با نام '+duplicate.name+' ذخیره شده است.');return;}
-  if(id){const c=settings.contacts.find(x=>String(x.id)===String(id));if(c){c.name=name;c.phone=phone;c.updatedAt=new Date().toISOString();}}
-  else settings.contacts.push({id:'ct_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,phone,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
+  const job=String($('contactJob').value||'').trim(),problem=String($('contactProblem').value||'').trim();
+  if(id){const c=settings.contacts.find(x=>String(x.id)===String(id));if(c){c.name=name;c.phone=phone;c.job=job;c.problem=problem;c.updatedAt=new Date().toISOString();}}
+  else settings.contacts.push({id:'ct_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),name,phone,job,problem,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
   settingsUpdatedAt=new Date().toISOString();saveData();resetContactForm();renderContacts();renderSmsCustomers();toast(id?'مخاطب ویرایش شد.':'مخاطب ذخیره شد و به فهرست پیامک اضافه شد.');
 });
 $('cancelContactEdit').onclick=resetContactForm;$('contactsSearch').addEventListener('input',renderContacts);
 $('contactsList').addEventListener('click',e=>{
   const edit=e.target.closest('[data-contact-edit]'),del=e.target.closest('[data-contact-delete]');
-  if(edit){const c=(settings.contacts||[]).find(x=>String(x.id)===String(edit.dataset.contactEdit));if(!c)return;$('contactId').value=c.id;$('contactName').value=c.name;$('contactPhone').value=c.phone;$('saveContact').textContent='ذخیره تغییرات';$('cancelContactEdit').classList.remove('hide');$('contactName').focus();window.scrollTo({top:0,behavior:'smooth'});}
+  if(edit){const c=(settings.contacts||[]).find(x=>String(x.id)===String(edit.dataset.contactEdit));if(!c)return;$('contactId').value=c.id;$('contactName').value=c.name;$('contactPhone').value=c.phone;$('contactJob').value=c.job||'';$('contactProblem').value=c.problem||'';$('saveContact').textContent='ذخیره تغییرات';$('cancelContactEdit').classList.remove('hide');$('contactName').focus();window.scrollTo({top:0,behavior:'smooth'});}
   if(del){const c=(settings.contacts||[]).find(x=>String(x.id)===String(del.dataset.contactDelete));if(!c||!confirm('مخاطب «'+c.name+'» حذف شود؟'))return;settings.contacts=settings.contacts.filter(x=>String(x.id)!==String(c.id));settingsUpdatedAt=new Date().toISOString();saveData();renderContacts();renderSmsCustomers();toast('مخاطب حذف شد.');}
 });
 
