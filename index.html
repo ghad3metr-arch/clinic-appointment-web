@@ -202,6 +202,7 @@
        <div id="financeWeekPayments" class="finance-list"></div>
      </div>
     <div class="panel"><div class="panel-head"><h3>📥 پرداخت‌های ثبت‌شده</h3><span class="small muted" id="financePaymentsCount"></span></div><div id="financePayments" class="finance-list"></div></div>
+    <div class="panel"><div class="panel-head"><h3>📝 جلسات انجام‌شده بدون پرداخت</h3><span class="small muted" id="financeDoneUnpaidCount"></span></div><p class="small muted" style="margin:0 0 10px">نام مراجعه‌کنندگانی که جلسه‌شان انجام شده اما هنوز هیچ پرداختی برای آن جلسه ثبت نشده است.</p><div id="financeDoneUnpaid" class="finance-list"></div></div>
     <div class="panel"><div class="panel-head"><h3>⚠️ فهرست بدهکاران</h3><span class="small muted" id="financeDebtorsCount"></span></div><div id="financeDebtors" class="finance-list"></div></div>
   </section>
   <section id="settingsView" class="view">
@@ -397,6 +398,16 @@ function renderFinance(){
   const todaySum=entries.filter(p=>p.date===now).reduce((s,p)=>s+p.amount,0),allSum=entries.reduce((s,p)=>s+p.amount,0);
   const debts=appointments.filter(a=>a.status!=='cancelled'&&remainingTotal(a)>0).sort((a,b)=>remainingTotal(b)-remainingTotal(a));
   const debtSum=debts.reduce((s,a)=>s+remainingTotal(a),0);
+  // جلسات انجام‌شده‌ای که هنوز هیچ پرداختی برای خود جلسه ثبت نشده است.
+  // این فهرست مستقل از مبلغ جلسه است و فقط برای پیگیری نام مراجعه‌کننده استفاده می‌شود.
+  const doneUnpaidAppointments=appointments.filter(a=>a.status==='done'&&paidTotal(a)<=0);
+  const doneUnpaidPeople=new Map();
+  for(const a of doneUnpaidAppointments){
+    const phone=latinNum(String(a.phone||'')).replace(/\D/g,'');
+    const key=phone?'p:'+phone:'n:'+String(a.name||'').trim().toLocaleLowerCase('fa');
+    if(!doneUnpaidPeople.has(key))doneUnpaidPeople.set(key,String(a.name||'مراجع').trim()||'مراجع');
+  }
+  const doneUnpaidNames=[...doneUnpaidPeople.values()].sort((a,b)=>a.localeCompare(b,'fa'));
   $('financeToday').textContent=fmtMoney(todaySum)||'۰ تومان';$('financeAllTotal').textContent=fmtMoney(allSum)||'۰ تومان';$('financeDebtTotal').textContent=fmtMoney(debtSum)||'۰ تومان';
   const ySel=$('financeYear'),mSel=$('financeMonth'),priorYear=Number(ySel.value||j.jy),priorMonth=Number(mSel.value||j.jm),years=new Set([j.jy]);
   for(const p of entries){try{years.add(gregToJal(p.date).jy)}catch(_){}}
@@ -411,6 +422,8 @@ function renderFinance(){
   const grouped=new Map();
   for(const a of debts){const phone=latinNum(String(a.phone||'')).replace(/\D/g,'');const key=phone?'p:'+phone:'n:'+String(a.name||'').trim().toLocaleLowerCase('fa');if(!grouped.has(key))grouped.set(key,{name:a.name||'مراجع',phone:a.phone||'',appointments:[],total:0});const g=grouped.get(key);g.appointments.push(a);g.total+=remainingTotal(a);}
   const debtors=[...grouped.values()].sort((a,b)=>b.total-a.total);
+  $('financeDoneUnpaidCount').textContent=faNum(doneUnpaidNames.length)+' نفر برای پیگیری';
+  $('financeDoneUnpaid').innerHTML=doneUnpaidNames.length?doneUnpaidNames.map(name=>`<div class="finance-row"><div class="finance-row-main"><strong>${esc(name)}</strong></div></div>`).join(''):emptyHtml('موردی برای پیگیری نیست','با انجام نوبت و ثبت‌نشدن هیچ پرداختی، نام مراجعه‌کننده به‌صورت خودکار اینجا نمایش داده می‌شود.');
   $('financeDebtorsCount').textContent=faNum(debtors.length)+' نفر بدهکار';
   $('financeDebtors').innerHTML=debtors.length?debtors.map((g,i)=>`<details class="finance-debtor"><summary><span><strong>${esc(g.name)}</strong><small>${g.phone?esc(g.phone)+' · ':''}${faNum(g.appointments.length)} جلسه دارای مانده</small></span><b class="finance-amount finance-debt-amount">${fmtMoney(g.total)}</b></summary><div class="finance-debtor-sessions">${g.appointments.map(a=>`<div class="finance-row"><div class="finance-row-main"><strong>${esc(jalStr(a.date))} · ${esc(a.service||'خدمت')}</strong><small>باقی‌مانده: ${fmtMoney(remainingTotal(a))} از ${fmtMoney(a.price)||'۰ تومان'}</small></div><button class="mini pay" data-action="pay" data-id="${esc(a.id)}">ثبت پرداخت</button></div>`).join('')}</div></details>`).join(''):emptyHtml('بدهکاری ثبت نشده است','همهٔ جلسات دارای مبلغ تسویه شده‌اند.');
 }
