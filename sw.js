@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'tanara-appointments-v11';
+const CACHE_NAME = 'tanara-appointments-v12';
 const APP_SHELL = [
   '/',
   '/index.html',
