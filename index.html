@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#123b46">
 <meta name="description" content="دفتر نوبت‌های ماساژ تن‌آرا با تقویم شمسی، مدیریت جلسات و یادآوری">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <title>دفتر نوبت‌های تن‌آرا</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
@@ -152,6 +152,41 @@
 @media(max-width:820px){#financeView .finance-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.finance-inline-actions{width:100%;justify-content:flex-start}.finance-inline-actions .mini{flex:1}.finance-row{align-items:flex-start}}
 
+
+/* Tan Ara 2026-12-31: saved-contact lookup, client history, SMS manual send and logo */
+.logo{overflow:hidden;background:#faf7ed;box-shadow:none;border:1px solid #e8dfc7;padding:2px}
+.logo img{display:block;width:100%;height:100%;object-fit:contain;border-radius:13px}
+.client-name-field{position:relative}
+.client-contact-suggestions{position:absolute;top:60px;right:0;left:0;z-index:35;max-height:230px;overflow:auto;background:#fff;border:1px solid #d8e6e1;border-radius:13px;box-shadow:0 12px 30px #173e4525;padding:5px}
+.client-contact-suggestion{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right;padding:10px;border:0;border-radius:9px;background:#fff;color:var(--ink)}
+.client-contact-suggestion:hover,.client-contact-suggestion:focus{background:#edf6f2;outline:0}
+.client-contact-suggestion span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.client-contact-suggestion small{font-size:10px;color:var(--muted)}
+.client-contact-suggestion em{font-size:10px;color:var(--brand);font-style:normal;white-space:nowrap}
+.contacts-row{align-items:flex-start}
+.contact-card{padding:10px 0;border-bottom:1px solid var(--line)}
+.contact-card:last-child{border-bottom:0}
+.contact-card .contacts-row{padding:2px 0;border:0}
+.contacts-name{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);font-weight:800;text-align:right;padding:0;max-width:100%}
+.contacts-name span{font-size:10px;color:var(--brand);font-weight:600;white-space:nowrap}
+.contact-history{margin-top:10px;padding:12px;border:1px solid #dce9e4;border-radius:13px;background:#f7fbf9}
+.contact-history-title{font-size:12px;font-weight:800;margin-bottom:9px}
+.contact-history-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.contact-history-stat{background:#fff;border:1px solid #e5eeea;border-radius:10px;padding:8px}
+.contact-history-stat small{display:block;color:var(--muted);font-size:10px}
+.contact-history-stat b{display:block;margin-top:3px;font-size:13px;color:var(--brand)}
+.contact-history-last{margin-top:9px;padding-top:8px;border-top:1px solid #e1ebe6;font-size:11px;line-height:1.9;color:#52686b}
+.contact-history-recent{margin-top:7px;font-size:10px;line-height:1.9;color:var(--muted)}
+.sms-log-panel{margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.sms-log-panel>strong{font-size:12px}
+.sms-logs-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:260px;overflow:auto}
+.sms-log-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:10px}
+.sms-log-item>div{min-width:0;display:flex;flex-direction:column;gap:3px}
+.sms-log-item small{color:var(--muted);line-height:1.6}
+.sms-log-item time{flex-shrink:0;direction:rtl;color:var(--muted);font-size:9px}
+.sms-action-send-now{background:#e8f4f0;color:#14525a}
+@media(max-width:560px){.contact-history-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.contacts-actions{flex-wrap:wrap}}
+
 </style>
 </head>
 <body>
@@ -175,7 +210,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><div class="logo">تـ</div><div><h1>دفتر نوبت‌های تن‌آرا</h1><p>مدیریت جلسات و برنامهٔ کاری</p></div></div>
+    <div class="brand"><div class="logo"><img src="icon-192.png" alt="لوگوی تن‌آرا"></div><div><h1>دفتر نوبت‌های تن‌آرا</h1><p>مدیریت جلسات و برنامهٔ کاری</p></div></div>
     <div class="top-actions"><span id="cloudStatus" class="cloud-status">اتصال ابری…</span><div class="today-chip" id="headerDate">امروز</div><button class="btn btn-soft" id="notifyBtn">🔔 فعال‌کردن یادآور</button><button class="btn btn-primary" id="newTopBtn">＋ نوبت جدید</button></div>
   </header>
   <div class="grid">
@@ -330,7 +365,7 @@
           <div class="field" id="smsAnnualFields" style="display:none"><label for="smsAnnualMonth">ماه مناسبتی (شمسی)</label><select id="smsAnnualMonth"><option value="1">فروردین</option><option value="2">اردیبهشت</option><option value="3">خرداد</option><option value="4">تیر</option><option value="5">مرداد</option><option value="6">شهریور</option><option value="7">مهر</option><option value="8">آبان</option><option value="9">آذر</option><option value="10">دی</option><option value="11">بهمن</option><option value="12">اسفند</option></select></div>
           <div class="field" id="smsAnnualDayFields" style="display:none"><label for="smsAnnualDay">روز مناسبت</label><select id="smsAnnualDay"></select></div>
           <div class="field"><label for="smsTime">ساعت ارسال (به وقت تهران)</label><input id="smsTime" type="time" value="10:00" required></div>
-          <div class="field"><label for="smsSendMode">روش ارسال</label><select id="smsSendMode"><option value="auto">ارسال خودکار در زمان تعیین‌شده</option><option value="approve">ابتدا تأیید من، سپس ارسال</option></select></div>
+          <div class="field"><label for="smsSendMode">روش ارسال</label><select id="smsSendMode"><option value="auto">ارسال خودکار در زمان تعیین‌شده</option><option value="approve">ابتدا تأیید من، سپس ارسال</option><option value="manual">فقط ارسال دستی؛ بدون زمان‌بندی</option></select></div>
           <div class="field span2"><label for="smsMessage">متن پیامک</label><textarea id="smsMessage" maxlength="1200" placeholder="سلام {name} عزیز، تن‌آرا برای یادآوری جلسه بعدی ماساژ منتظر دیدار دوباره شماست…"></textarea><span class="sms-inline-hint">برای درج نام هر مخاطب از عبارت {name} استفاده کن. هزینه پیامک‌های فارسی بلند ممکن است بیشتر باشد.</span></div>
           <div class="field span2">
             <label>انتخاب اعضای گروه</label>
@@ -345,9 +380,9 @@
       <div class="settings-card" id="smsCampaignStatusCard">
         <h4>وضعیت ارسال و تأییدها</h4>
         <div id="smsCampaignStatus" class="backup-help">گروه‌ها پس از ذخیره در فهرست بالا نمایش داده می‌شوند.</div>
-        <div id="smsPendingList" class="sms-pending-list"></div>
+        <div id="smsPendingList" class="sms-pending-list"></div><div class="sms-log-panel"><strong>گزارش آخرین ارسال‌ها</strong><div id="smsLogsList" class="sms-logs-list"><div class="sms-inline-hint">هنوز گزارشی ثبت نشده است.</div></div></div>
         <div class="settings-row" style="margin-top:10px"><button type="button" class="btn btn-soft" id="smsRequestPermission">فعال‌سازی مجوز پیامک گوشی</button><button type="button" class="btn btn-ghost" id="smsRefreshStatus">به‌روزرسانی وضعیت ارسال</button></div>
-        <p class="sms-inline-hint">ارسال خودکار در پس‌زمینه به اپ اندرویدی به‌روزشده، مجوز ارسال پیامک، روشن‌بودن گوشی و محدودیت‌های باتری اندروید وابسته است. در حالت تأیید دستی، پیامک تا زمان تأیید تو ارسال نمی‌شود و مورد آماده در همین قسمت نمایش داده می‌شود.</p>
+        <p class="sms-inline-hint">ارسال خودکار به اپ اندرویدی به‌روزشده، مجوز پیامک، سیم‌کارت پیش‌فرض پیامک، روشن‌بودن گوشی و محدودیت‌های باتری وابسته است و ممکن است با تأخیر انجام شود. اگر گروه را بعد از روز و ساعت تعیین‌شده ذخیره یا ویرایش کنی، نوبت گذشته اجرا نمی‌شود و سررسید هفتهٔ بعد را می‌گیرد. دکمهٔ «ارسال همین حالا» هر گروه را مستقل از ساعت زمان‌بندی می‌فرستد. در حالت «فقط ارسال دستی»، هیچ ارسال زمان‌بندی‌شده‌ای انجام نمی‌شود.</p>
       </div>
 
       <div class="settings-card" id="smsTestCard">
@@ -363,7 +398,7 @@
 </div>
 <nav class="bottom-nav" id="bottomNav"><button data-view="homeView" class="active"><span>⌂</span>خانه</button><button data-view="calendarView"><span>▦</span>تقویم</button><button id="navNew"><span>＋</span>نوبت</button><button data-view="waitlistView"><span>🔔</span>یادآور</button><button data-view="allView"><span>☷</span>نوبت‌ها</button><button data-view="financeView"><span>﷼</span>مالی</button><button data-view="contactsView"><span>👥</span>مخاطبین</button><button data-view="smsView"><span>✉</span>پیامک</button><button data-view="settingsView"><span>⚙</span>تنظیمات</button></nav>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h3 id="modalTitle">ثبت نوبت جدید</h3><button class="icon-btn" id="closeModal">×</button></div><form id="apptForm"><input type="hidden" id="apptId"><input type="hidden" id="apptWaitlistId"><div class="formgrid">
-  <div class="field"><label for="clientName">نام مراجعه‌کننده *</label><input id="clientName" required maxlength="80" placeholder="نام و نام خانوادگی"></div>
+  <div class="field client-name-field"><label for="clientName">نام مراجعه‌کننده *</label><input id="clientName" required maxlength="80" placeholder="نام و نام خانوادگی را تایپ کن" autocomplete="off"><div id="clientContactSuggestions" class="client-contact-suggestions hide" role="listbox" aria-label="مخاطبین ذخیره‌شده"></div><span class="small muted">با نوشتن نام، مخاطبین ذخیره‌شده جست‌وجو می‌شوند و با انتخاب نام، شماره خودکار وارد می‌شود.</span></div>
   <div class="field"><label for="clientPhone">شماره تماس</label><input id="clientPhone" inputmode="tel" maxlength="20" placeholder="09…"></div>
   <div class="field"><label for="apptDate">تاریخ شمسی *</label><div class="input-action-row"><input id="apptDate" type="text" placeholder="۱۴۰۵/۰۸/۱۷" required inputmode="numeric" autocomplete="off"><button class="date-pick-btn" type="button" id="openApptDatePicker" aria-label="باز کردن تقویم شمسی">▦</button></div><span class="small muted">تاریخ را دستی هم می‌توانی با قالب سال/ماه/روز وارد کنی.</span></div>
   <div class="field"><label for="apptTime">ساعت شروع (۲۴ ساعته) *</label><input id="apptTime" class="time24" type="text" value="09:00" placeholder="۱۴:۳۰" inputmode="numeric" maxlength="5" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" required><span class="small muted">از ۰۰:۰۰ تا ۲۳:۵۹؛ نمونه: ۱۳:۴۵</span></div>
@@ -577,7 +612,7 @@ $('expenseForm').addEventListener('submit',e=>{
 function renderSettings(){ $('businessName').value=settings.businessName||'';if($('settingsCloudState'))$('settingsCloudState').textContent=cloudReady?'همگام‌سازی فعال است':'ورود به حساب لازم است';if($('settingsCloudEmail'))$('settingsCloudEmail').textContent=currentCloudUser?'حساب: '+(currentCloudUser.email||''):'';$('workStart').value=settings.workStart||'08:00';$('workEnd').value=settings.workEnd||'22:00';$('workdayChecks').innerHTML=WEEKDAYS.map((d,i)=>`<label class="daycheck"><input type="checkbox" data-workday="${i}" ${settings.workdays?.[i]?'checked':''}>${d}</label>`).join('');$('notifyState').textContent=('Notification'in window)?(Notification.permission==='granted'?' · اعلان فعال است':Notification.permission==='denied'?' · اعلان در مرورگر مسدود است':' · هنوز اجازه داده نشده'):' · اعلان در این مرورگر پشتیبانی نمی‌شود';}
 function render(){renderHome();renderCalendar();renderWeek();renderAll();renderWaitlist();renderFinance();renderSettings();renderContacts();if(typeof renderSmsGroups==='function')renderSmsGroups();if(typeof renderSmsRecipientList==='function')renderSmsRecipientList();}
 function switchView(view){activeView=view;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('.bottom-nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='homeView')document.querySelector('.grid').style.display='grid';else document.querySelector('.grid').style.display='none';if(view==='calendarView')renderWeek();if(view==='allView'){renderAll();}if(view==='waitlistView'){renderWaitlist();}if(view==='financeView')renderFinance();if(view==='contactsView')renderContacts();if(view==='smsView'){renderSmsGroups();renderSmsRecipientList();refreshSmsNativeState();}window.scrollTo({top:0,behavior:'smooth'});}
-function openModal(date=selectedIso,id=null){$('apptForm').reset();$('apptId').value='';$('apptWaitlistId').value='';$('modalTitle').textContent='ثبت نوبت جدید';$('deleteAppt').classList.add('hide');$('apptDate').value=jalStr(date);$('apptTime').value='09:00';$('duration').value='60';$('reminder').value='30';$('apptStatus').value='booked';$('conflictText').textContent='';if(id){let a=appointments.find(x=>x.id===id);if(!a)return;$('modalTitle').textContent='ویرایش نوبت';$('apptId').value=a.id;$('clientName').value=a.name;$('clientPhone').value=a.phone||'';$('apptDate').value=jalStr(a.date);$('apptTime').value=canonicalTime(a.time)||'09:00';$('service').value=a.service||'';$('duration').value=a.duration||60;$('price').value=a.price||'';$('apptStatus').value=a.status;$('reminder').value=String(a.reminder??30);$('notes').value=a.notes||'';$('apptWaitlistId').value=a.waitlistEntryId||'';$('deleteAppt').classList.remove('hide');} $('modalBackdrop').classList.add('show');setTimeout(()=>$('clientName').focus(),80);}
+function openModal(date=selectedIso,id=null){hideClientSuggestions();$('apptForm').reset();$('apptId').value='';$('apptWaitlistId').value='';$('modalTitle').textContent='ثبت نوبت جدید';$('deleteAppt').classList.add('hide');$('apptDate').value=jalStr(date);$('apptTime').value='09:00';$('duration').value='60';$('reminder').value='30';$('apptStatus').value='booked';$('conflictText').textContent='';if(id){let a=appointments.find(x=>x.id===id);if(!a)return;$('modalTitle').textContent='ویرایش نوبت';$('apptId').value=a.id;$('clientName').value=a.name;$('clientPhone').value=a.phone||'';$('apptDate').value=jalStr(a.date);$('apptTime').value=canonicalTime(a.time)||'09:00';$('service').value=a.service||'';$('duration').value=a.duration||60;$('price').value=a.price||'';$('apptStatus').value=a.status;$('reminder').value=String(a.reminder??30);$('notes').value=a.notes||'';$('apptWaitlistId').value=a.waitlistEntryId||'';$('deleteAppt').classList.remove('hide');} $('modalBackdrop').classList.add('show');setTimeout(()=>$('clientName').focus(),80);}
 function closeModal(){$('modalBackdrop').classList.remove('show');}
 function checkConflict(a){let start=a.time.split(':').reduce((h,m)=>h*60+Number(m),0),end=start+Number(a.duration||60);return appointments.filter(x=>x.date===a.date&&x.id!==a.id&&x.status!=='cancelled').filter(x=>{let xs=x.time.split(':').reduce((h,m)=>h*60+Number(m),0),xe=xs+Number(x.duration||60);return start<xe&&xs<end;});}
 function canonicalTime(value){let v=latinNum(String(value||'').trim());let h,m;if(/^\d{1,2}:\d{1,2}$/.test(v)){[h,m]=v.split(':').map(Number);}else if(/^\d{3,4}$/.test(v)){let d=v.padStart(4,'0');h=Number(d.slice(0,2));m=Number(d.slice(2));}else return null;if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||h>23||m<0||m>59)return null;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
@@ -600,7 +635,7 @@ $('apptDate').addEventListener('blur',()=>{let iso=jalToIsoInput($('apptDate').v
 attachTime24($('apptTime'));attachTime24($('workStart'));attachTime24($('workEnd'));
 const SERVICE_DURATIONS=[[/ماساژ\s*ریلکسی\s*۵۰|ماساژ\s*ریلکسی\s*50/i,50],[/ماساژ\s*ریلکسی\s*۹۰|ماساژ\s*ریلکسی\s*90/i,90],[/سنگ\s*داغ/i,60],[/درمانی/i,45],[/دیپ\s*تیشو/i,50],[/ورزشی/i,50],[/چهار\s*دست|four\s*hand/i,60],[/حجامت|فصد\s*خون/i,20],[/زالودرمانی/i,60]];
 $('service').addEventListener('change',()=>{let name=latinNum($('service').value);let found=SERVICE_DURATIONS.find(([re])=>re.test(name));if(found)$('duration').value=found[1];});
-$('apptForm').addEventListener('submit',e=>{e.preventDefault();let iso=jalToIsoInput($('apptDate').value);if(!iso){toast('تاریخ شمسی معتبر نیست؛ مانند ۱۴۰۵/۰۸/۱۷ وارد کن.');$('apptDate').focus();return;}let time=canonicalTime($('apptTime').value);if(!time){toast('ساعت را به شکل ۲۴ ساعته و دقیق وارد کن؛ نمونه ۱۳:۴۵.');$('apptTime').focus();return;}let id=$('apptId').value||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7));let previous=appointments.find(x=>x.id===id)||{};let a={...previous,id,name:$('clientName').value.trim(),phone:$('clientPhone').value.trim(),date:iso,time,service:$('service').value.trim(),duration:Number($('duration').value)||60,price:Number($('price').value)||0,status:$('apptStatus').value,reminder:Number($('reminder').value)||0,notes:$('notes').value.trim(),waitlistEntryId:$('apptWaitlistId').value||previous.waitlistEntryId||null,payments:Array.isArray(previous.payments)?previous.payments:[],updatedAt:new Date().toISOString()};if(!a.name){toast('نام مراجعه‌کننده را وارد کن.');return;}let paid=paidTotal(a);if(a.price<paid){toast('مبلغ کل جلسه نمی‌تواند از پرداخت‌های ثبت‌شده کمتر باشد.');return;}let conflicts=checkConflict(a);if(conflicts.length&&!confirm('این ساعت با نوبت '+conflicts.map(x=>x.name+' ('+x.time+')').join(' و ')+' تداخل دارد. با این حال ذخیره شود؟'))return;let ix=appointments.findIndex(x=>x.id===id);if(ix>=0)appointments[ix]=a;else appointments.push(a);upsertAppointmentContact(a.name,a.phone);updateWaitlistFromAppointment(a);saveData();if(activeView==='contactsView')renderContacts();if(activeView==='smsView')renderSmsCustomers();selectedIso=iso;let j=gregToJal(iso);calYear=j.jy;calMonth=j.jm;render();closeModal();toast(ix>=0?'نوبت ویرایش شد.':'نوبت با موفقیت ثبت شد.');});
+$('apptForm').addEventListener('submit',e=>{e.preventDefault();let iso=jalToIsoInput($('apptDate').value);if(!iso){toast('تاریخ شمسی معتبر نیست؛ مانند ۱۴۰۵/۰۸/۱۷ وارد کن.');$('apptDate').focus();return;}let time=canonicalTime($('apptTime').value);if(!time){toast('ساعت را به شکل ۲۴ ساعته و دقیق وارد کن؛ نمونه ۱۳:۴۵.');$('apptTime').focus();return;}let id=$('apptId').value||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7));let previous=appointments.find(x=>x.id===id)||{};let a={...previous,id,name:$('clientName').value.trim(),phone:($('clientPhone').value.trim()||findSavedContactExact($('clientName').value)?.phone||''),date:iso,time,service:$('service').value.trim(),duration:Number($('duration').value)||60,price:Number($('price').value)||0,status:$('apptStatus').value,reminder:Number($('reminder').value)||0,notes:$('notes').value.trim(),waitlistEntryId:$('apptWaitlistId').value||previous.waitlistEntryId||null,payments:Array.isArray(previous.payments)?previous.payments:[],updatedAt:new Date().toISOString()};if(!a.name){toast('نام مراجعه‌کننده را وارد کن.');return;}let paid=paidTotal(a);if(a.price<paid){toast('مبلغ کل جلسه نمی‌تواند از پرداخت‌های ثبت‌شده کمتر باشد.');return;}let conflicts=checkConflict(a);if(conflicts.length&&!confirm('این ساعت با نوبت '+conflicts.map(x=>x.name+' ('+x.time+')').join(' و ')+' تداخل دارد. با این حال ذخیره شود؟'))return;let ix=appointments.findIndex(x=>x.id===id);if(ix>=0)appointments[ix]=a;else appointments.push(a);upsertAppointmentContact(a.name,a.phone);updateWaitlistFromAppointment(a);saveData();if(activeView==='contactsView')renderContacts();if(activeView==='smsView')renderSmsCustomers();selectedIso=iso;let j=gregToJal(iso);calYear=j.jy;calMonth=j.jm;render();closeModal();toast(ix>=0?'نوبت ویرایش شد.':'نوبت با موفقیت ثبت شد.');});
 function removeAppointmentRecord(id){
   const removed=appointments.find(a=>String(a.id)===String(id));if(!removed)return false;
   if(removed.waitlistEntryId){const wi=waitlist.find(x=>String(x.id)===String(removed.waitlistEntryId));if(wi){wi.status='waiting';wi.appointmentId=null;wi.updatedAt=new Date().toISOString();}}
@@ -662,6 +697,28 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDatePicker();c
 // Persistent patient contact directory (stored in synced settings and included in backup)
 function normalizeContactName(v){return String(v||'').trim().replace(/\s+/g,' ');}
 function normalizeContactPhone(v){return latinNum(String(v||'').trim()).replace(/[^0-9+]/g,'');}
+function hideClientSuggestions(){const box=$('clientContactSuggestions');if(box){box.classList.add('hide');box.innerHTML='';}}
+function chooseAppointmentContact(id){
+  const c=(Array.isArray(settings.contacts)?settings.contacts:[]).find(x=>String(x.id)===String(id));if(!c)return;
+  $('clientName').value=c.name||'';$('clientPhone').value=c.phone||'';hideClientSuggestions();
+}
+function renderClientSuggestions(){
+  const box=$('clientContactSuggestions');if(!box)return;
+  const raw=$('clientName').value||'',key=contactNameKey(raw);
+  if(!key){hideClientSuggestions();return;}
+  const contacts=(Array.isArray(settings.contacts)?settings.contacts:[]).filter(c=>contactNameKey(c.name).includes(key))
+    .sort((a,b)=>{const ap=contactNameKey(a.name),bp=contactNameKey(b.name);return (ap.startsWith(key)?0:1)-(bp.startsWith(key)?0:1)||a.name.localeCompare(b.name,'fa');}).slice(0,8);
+  const exact=findSavedContactExact(raw);
+  if(exact&&!$('clientPhone').value.trim())$('clientPhone').value=exact.phone||'';
+  if(!contacts.length){hideClientSuggestions();return;}
+  box.innerHTML=contacts.map(c=>`<button type="button" class="client-contact-suggestion" role="option" data-choose-contact="${esc(c.id)}"><span><b>${esc(c.name)}</b><small>${esc(c.phone||'بدون شماره')}${c.job?' · '+esc(c.job):''}</small></span><em>انتخاب مخاطب</em></button>`).join('');
+  box.classList.remove('hide');
+}
+$('clientName').addEventListener('input',renderClientSuggestions);
+$('clientName').addEventListener('change',()=>{const c=findSavedContactExact($('clientName').value);if(c&&!$('clientPhone').value.trim())$('clientPhone').value=c.phone||'';});
+$('clientContactSuggestions').addEventListener('click',e=>{const b=e.target.closest('[data-choose-contact]');if(b)chooseAppointmentContact(b.dataset.chooseContact);});
+$('clientName').addEventListener('blur',()=>setTimeout(hideClientSuggestions,180));
+document.addEventListener('click',e=>{if(!e.target.closest('.client-name-field'))hideClientSuggestions();});
 // Automatically add/update the patient contact whenever an appointment is saved.
 // Phone digits are the unique key, so editing an appointment never creates duplicates.
 function upsertAppointmentContact(nameValue,phoneValue){
@@ -679,12 +736,49 @@ function upsertAppointmentContact(nameValue,phoneValue){
   settingsUpdatedAt=now;
   return true;
 }
+let expandedContactId=null;
+function contactNameKey(value){return normalizeContactName(value).toLocaleLowerCase('fa').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u200c\u200f]/g,' ').replace(/\s+/g,' ').trim();}
+function contactPhoneKey(value){return normalizeContactPhone(value).replace(/\D/g,'');}
+function findSavedContactExact(value){
+  const key=contactNameKey(value);if(!key)return null;
+  return (Array.isArray(settings.contacts)?settings.contacts:[]).find(c=>contactNameKey(c.name)===key)||null;
+}
+function appointmentBelongsToContact(a,c){
+  const cp=contactPhoneKey(c.phone),ap=contactPhoneKey(a.phone);
+  if(cp&&ap)return cp===ap;
+  return contactNameKey(a.name)===contactNameKey(c.name);
+}
+function yearsAgoIso(iso,years){const d=utcDate(iso);d.setUTCFullYear(d.getUTCFullYear()-years);return isoDate(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}
+function patientTimeAgo(iso){
+  const days=Math.max(0,Math.round((utcDate(todayTehran())-utcDate(iso))/86400000));
+  if(days===0)return 'امروز';
+  if(days===1)return '۱ روز پیش';
+  if(days<30)return faNum(days)+' روز پیش';
+  const years=Math.floor(days/365.2425),months=Math.floor((days-years*365.2425)/30.436875);
+  if(years>0)return faNum(years)+' سال'+(months>0?' و '+faNum(months)+' ماه':'')+' پیش';
+  return faNum(Math.max(1,Math.floor(days/30.436875)))+' ماه پیش';
+}
+function contactHistoryHtml(c){
+  const all=appointments.filter(a=>appointmentBelongsToContact(a,c));
+  const today=todayTehran();
+  const done=all.filter(a=>a.status==='done'&&/^\d{4}-\d{2}-\d{2}$/.test(String(a.date||''))&&a.date<=today)
+    .sort((a,b)=>(String(b.date)+' '+String(b.time||'00:00')).localeCompare(String(a.date)+' '+String(a.time||'00:00')));
+  const last=done[0]||null;
+  const countSince=n=>done.filter(a=>a.date>=yearsAgoIso(today,n)).length;
+  const totalPaid=all.reduce((sum,a)=>sum+paidTotal(a),0);
+  const lastText=last?`آخرین جلسه: <b>${esc(jalStr(last.date))}</b>، ساعت ${esc(canonicalTime(last.time)||last.time||'—')} · ${esc(last.service||'خدمت ثبت نشده')}<br>فاصله از آخرین مراجعه: <b>${esc(patientTimeAgo(last.date))}</b>`:'هنوز جلسه‌ای با وضعیت «انجام‌شده» برای این مخاطب ثبت نشده است.';
+  const recent=done.slice(0,3).map(a=>`${esc(jalStr(a.date))} · ${esc(a.service||'جلسه')} · ${esc(a.time||'')}`).join('<br>');
+  return `<div class="contact-history"><div class="contact-history-title">سوابق مراجعه و پرداخت</div><div class="contact-history-stats"><div class="contact-history-stat"><small>مجموع جلسات انجام‌شده</small><b>${faNum(done.length)} جلسه</b></div><div class="contact-history-stat"><small>جلسات در یک سال اخیر</small><b>${faNum(countSince(1))} جلسه</b></div><div class="contact-history-stat"><small>جلسات در دو سال اخیر</small><b>${faNum(countSince(2))} جلسه</b></div><div class="contact-history-stat"><small>جلسات در سه سال اخیر</small><b>${faNum(countSince(3))} جلسه</b></div><div class="contact-history-stat span2"><small>مجموع پرداخت‌های ثبت‌شده تا امروز</small><b>${fmtMoney(totalPaid)||'۰ تومان'}</b></div></div><div class="contact-history-last">${lastText}</div>${recent?`<div class="contact-history-recent"><b>سه جلسهٔ آخر:</b><br>${recent}</div>`:''}<div class="sms-inline-hint" style="margin-top:7px">شمارش جلسات فقط نوبت‌های «انجام‌شده» را در نظر می‌گیرد؛ مجموع پرداخت نیز از پرداخت‌های واقعاً ثبت‌شده در سوابق مالی محاسبه می‌شود.</div></div>`;
+}
 function renderContacts(){
   const list=Array.isArray(settings.contacts)?settings.contacts:[];
   $('contactsCount').textContent=faNum(list.length)+' مخاطب';
   const q=String($('contactsSearch')?.value||'').trim().toLocaleLowerCase('fa');
   const filtered=list.filter(c=>!q||(c.name+' '+c.phone+' '+(c.job||'')+' '+(c.problem||'')).toLocaleLowerCase('fa').includes(q));
-  $('contactsList').innerHTML=filtered.length?filtered.slice().sort((a,b)=>a.name.localeCompare(b.name,'fa')).map(c=>`<div class="contacts-row"><div class="contacts-main"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small>${c.job?`<small>شغل: ${esc(c.job)}</small>`:''}${c.problem?`<small>مشکل: ${esc(c.problem)}</small>`:''}</div><div class="contacts-actions"><button type="button" class="contacts-edit" data-contact-edit="${esc(c.id)}">ویرایش</button><button type="button" class="contacts-delete" data-contact-delete="${esc(c.id)}">حذف</button></div></div>`).join(''):'<div class="empty">'+(list.length?'مخاطبی با این مشخصات پیدا نشد.':'هنوز مخاطبی ثبت نشده است.')+'</div>' ;
+  $('contactsList').innerHTML=filtered.length?filtered.slice().sort((a,b)=>a.name.localeCompare(b.name,'fa')).map(c=>{
+    const expanded=String(expandedContactId)===String(c.id);
+    return `<article class="contact-card"><div class="contacts-row"><div class="contacts-main"><button type="button" class="contacts-name" data-contact-history="${esc(c.id)}" aria-expanded="${expanded?'true':'false'}">${esc(c.name)} <span>${expanded?'بستن سوابق':'مشاهده سوابق'}</span></button><small>${esc(c.phone)}</small>${c.job?`<small>شغل: ${esc(c.job)}</small>`:''}${c.problem?`<small>مشکل: ${esc(c.problem)}</small>`:''}</div><div class="contacts-actions"><button type="button" class="contacts-edit" data-contact-edit="${esc(c.id)}">ویرایش</button><button type="button" class="contacts-delete" data-contact-delete="${esc(c.id)}">حذف</button></div></div>${expanded?contactHistoryHtml(c):''}</article>`;
+  }).join(''):'<div class="empty">'+(list.length?'مخاطبی با این مشخصات پیدا نشد.':'هنوز مخاطبی ثبت نشده است.')+'</div>';
 }
 function resetContactForm(){ $('contactForm').reset();$('contactId').value='';$('saveContact').textContent='ذخیره مخاطب';$('cancelContactEdit').classList.add('hide');}
 $('contactForm').addEventListener('submit',e=>{
@@ -700,6 +794,7 @@ $('contactForm').addEventListener('submit',e=>{
 });
 $('cancelContactEdit').onclick=resetContactForm;$('contactsSearch').addEventListener('input',renderContacts);
 $('contactsList').addEventListener('click',e=>{
+  const history=e.target.closest('[data-contact-history]');if(history){const id=history.dataset.contactHistory;expandedContactId=String(expandedContactId)===String(id)?null:id;renderContacts();return;}
   const edit=e.target.closest('[data-contact-edit]'),del=e.target.closest('[data-contact-delete]');
   if(edit){const c=(settings.contacts||[]).find(x=>String(x.id)===String(edit.dataset.contactEdit));if(!c)return;$('contactId').value=c.id;$('contactName').value=c.name;$('contactPhone').value=c.phone;$('contactJob').value=c.job||'';$('contactProblem').value=c.problem||'';$('saveContact').textContent='ذخیره تغییرات';$('cancelContactEdit').classList.remove('hide');$('contactName').focus();window.scrollTo({top:0,behavior:'smooth'});}
   if(del){const c=(settings.contacts||[]).find(x=>String(x.id)===String(del.dataset.contactDelete));if(!c||!confirm('مخاطب «'+c.name+'» حذف شود؟'))return;settings.contacts=settings.contacts.filter(x=>String(x.id)!==String(c.id));settingsUpdatedAt=new Date().toISOString();saveData();renderContacts();renderSmsCustomers();toast('مخاطب حذف شد.');}
@@ -741,7 +836,10 @@ function selectedSmsRecipients(){return smsCustomerDirectory().filter(p=>smsEdit
 function smsNativeAvailable(){return !!(window.AndroidSms&&typeof window.AndroidSms.saveSmsCampaigns==='function'&&typeof window.AndroidSms.getSmsCampaigns==='function');}
 function smsNativeResult(raw){try{return typeof raw==='string'?JSON.parse(raw):raw;}catch(_){return {ok:false,message:'پاسخ برنامهٔ اندروید قابل‌خواندن نیست.'};}}
 function setSmsStatus(text){if($('smsCampaignStatus'))$('smsCampaignStatus').textContent=text;}
+function smsTimestamp(value){const n=Number(value)||0;if(!n)return 'ثبت نشده';return new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(n));}
 function smsFrequencyLabel(g){if(g.frequency==='weekly')return 'هفتگی · '+(WEEKDAYS[Number(g.weekday)||0]||'شنبه');if(g.frequency==='yearly')return 'سالانه · '+(MONTHS[(Number(g.annualMonth)||1)-1]||'فروردین')+' '+faNum(g.annualDay||1);return 'ماهانه · '+(Number(g.monthDay)===99?'آخر ماه':'روز '+faNum(g.monthDay||1));}
+function smsModeLabel(g){return g.mode==='manual'?'فقط ارسال دستی':g.mode==='approve'?'تأیید دستی در زمان سررسید':'ارسال خودکار';}
+function smsGroupFrequencyLabel(g){if(g.mode!=='manual')return smsFrequencyLabel(g);return g.frequency==='weekly'?'دستهٔ هفتگی':g.frequency==='yearly'?'دستهٔ سالانه':'دستهٔ ماهانه';}
 function smsNativeCampaignById(id){return (smsNativeState.campaigns||[]).find(x=>String(x.id)===String(id))||null;}
 function renderSmsGroups(){
   if(!$('smsGroupsList'))return;
@@ -750,8 +848,8 @@ function renderSmsGroups(){
   $('smsGroupsList').innerHTML=settings.smsGroups.length?settings.smsGroups.map(g=>{
     const native=smsNativeCampaignById(g.id),pending=!!native?.pendingDueKey;
     const recipients=Array.isArray(g.recipients)?g.recipients.length:0;
-    const active=g.enabled!==false;
-    return `<article class="sms-group-card"><div><h5>${esc(g.name||'گروه بدون نام')}</h5><div class="sms-group-meta"><span>${esc(smsFrequencyLabel(g))}</span><span>ساعت ${esc(g.time||'10:00')}</span><span>${faNum(recipients)} عضو</span><span>${g.mode==='approve'?'تأیید دستی':'ارسال خودکار'}</span><span class="sms-state-pill ${pending?'pending':active?'active':'off'}">${pending?'در انتظار تأیید':active?'فعال':'متوقف'}</span></div></div><div class="sms-group-actions"><button type="button" class="sms-action-edit" data-sms-action="edit" data-id="${esc(g.id)}">ویرایش</button><button type="button" class="sms-action-toggle" data-sms-action="toggle" data-id="${esc(g.id)}">${active?'توقف':'فعال‌سازی'}</button><button type="button" class="sms-action-delete" data-sms-action="delete" data-id="${esc(g.id)}">حذف</button></div></article>`;
+    const active=g.enabled!==false,manual=g.mode==='manual';
+    return `<article class="sms-group-card"><div><h5>${esc(g.name||'گروه بدون نام')}</h5><div class="sms-group-meta"><span>${esc(smsGroupFrequencyLabel(g))}</span>${manual?'':'<span>ساعت '+esc(g.time||'10:00')+'</span>'}<span>${faNum(recipients)} عضو</span><span>${esc(smsModeLabel(g))}</span><span class="sms-state-pill ${pending?'pending':active?'active':'off'}">${pending?'در انتظار تأیید':active?'فعال':'متوقف'}</span></div></div><div class="sms-group-actions"><button type="button" class="sms-action-send sms-action-send-now" data-sms-action="send-now" data-id="${esc(g.id)}" ${active?'':'disabled'}>ارسال همین حالا</button><button type="button" class="sms-action-edit" data-sms-action="edit" data-id="${esc(g.id)}">ویرایش</button><button type="button" class="sms-action-toggle" data-sms-action="toggle" data-id="${esc(g.id)}">${active?'توقف':'فعال‌سازی'}</button><button type="button" class="sms-action-delete" data-sms-action="delete" data-id="${esc(g.id)}">حذف</button></div></article>`;
   }).join(''):'<div class="empty">هنوز گروه پیامکی نساخته‌ای. برای شروع روی «ساخت گروه جدید» بزن.</div>';
 }
 function renderSmsPendingList(){
@@ -759,23 +857,38 @@ function renderSmsPendingList(){
   const pending=(smsNativeState.campaigns||[]).filter(g=>g.pendingDueKey&&g.enabled!==false);
   box.innerHTML=pending.length?pending.map(g=>`<div class="sms-pending-row"><div><b>${esc(g.name||'گروه پیامکی')}</b><small>زمان ارسال رسیده است · ${faNum((g.recipients||[]).length)} گیرنده · تأیید دستی لازم است</small></div><button type="button" class="sms-action-send" data-sms-action="send" data-id="${esc(g.id)}">تأیید و ارسال پیامک‌ها</button></div>`).join(''):'<div class="sms-inline-hint">در حال حاضر پیامکی در انتظار تأیید نیست.</div>';
 }
+function refreshSmsLogsAfterSend(){setTimeout(()=>{if(activeView==='smsView')refreshSmsNativeState();},1800);setTimeout(()=>{if(activeView==='smsView')refreshSmsNativeState();},5000);}
+function renderSmsLogs(){
+  const box=$('smsLogsList');if(!box)return;
+  const logs=Array.isArray(smsNativeState.logs)?smsNativeState.logs.slice(-20).reverse():[];
+  if(!logs.length){box.innerHTML='<div class="sms-inline-hint">هنوز گزارشی از ارسال پیامک در این گوشی ثبت نشده است.</div>';return;}
+  const formatter=new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  box.innerHTML=logs.map(log=>{
+    const when=Number(log.time)?formatter.format(new Date(Number(log.time))):'زمان نامشخص';
+    const who=[log.name||log.groupName||'',log.phone||''].filter(Boolean).join(' · ');
+    const result=log.result||'وضعیت ثبت نشده';
+    return `<div class="sms-log-item"><div><b>${esc(who||'گزارش ارسال')}</b><small>${esc(result)}</small></div><time>${esc(when)}</time></div>`;
+  }).join('');
+}
 function refreshSmsNativeState(){
   if(!smsNativeAvailable()){
     smsNativeState={campaigns:[],logs:[],permission:'missing'};
     setSmsStatus('گروه‌ها در اطلاعات نرم‌افزار ذخیره می‌شوند؛ اما اجرای زمان‌بندی و ارسال از سیم‌کارت فقط در نسخهٔ اندرویدی به‌روزشده فعال است.');
-    renderSmsGroups();renderSmsPendingList();return;
+    renderSmsGroups();renderSmsPendingList();renderSmsLogs();return;
   }
   try{
     smsNativeState=smsNativeResult(window.AndroidSms.getSmsCampaigns())||{campaigns:[],logs:[]};
-    const groups=settings.smsGroups||[],auto=groups.filter(g=>g.enabled!==false&&g.mode!=='approve').length;
+    const groups=settings.smsGroups||[],auto=groups.filter(g=>g.enabled!==false&&g.mode==='auto').length,manual=groups.filter(g=>g.enabled!==false&&g.mode==='manual').length;
     const waiting=(smsNativeState.campaigns||[]).filter(g=>g.pendingDueKey).length;
     const permission=smsNativeState.permission||window.AndroidSms.getSmsPermissionState?.()||'missing';
     let message='وضعیت گروه‌ها به‌روز شد. '+faNum(groups.filter(g=>g.enabled!==false).length)+' گروه فعال';
     if(auto)message+=' · '+faNum(auto)+' زمان‌بندی خودکار';
+    if(manual)message+=' · '+faNum(manual)+' گروه فقط دستی';
     if(waiting)message+=' · '+faNum(waiting)+' مورد منتظر تأیید';
     if(permission!=='granted')message+=' · مجوز ارسال پیامک گوشی فعال نیست';
+    message+=' · آخرین بررسی زمان‌بندی: '+smsTimestamp(smsNativeState.lastWorkerRunAt);
     setSmsStatus(message);
-    renderSmsGroups();renderSmsPendingList();
+    renderSmsGroups();renderSmsPendingList();renderSmsLogs();
   }catch(e){setSmsStatus('خواندن وضعیت پیامک ممکن نشد: '+(e.message||''));}
 }
 function syncSmsCampaignsToNative(){
@@ -793,11 +906,14 @@ function smsMakeNewGroup(){
   $('smsGroupEditor').scrollIntoView({behavior:'smooth',block:'start'});$('smsGroupName').focus();
 }
 function updateSmsPeriodFields(){
-  const frequency=$('smsFrequency').value;
-  $('smsWeeklyFields').style.display=frequency==='weekly'?'block':'none';
-  $('smsMonthlyFields').style.display=frequency==='monthly'?'block':'none';
-  $('smsAnnualFields').style.display=frequency==='yearly'?'block':'none';
-  $('smsAnnualDayFields').style.display=frequency==='yearly'?'block':'none';
+  const frequency=$('smsFrequency').value,manual=$('smsSendMode').value==='manual';
+  $('smsFrequency').closest('.field').querySelector('label').textContent=manual?'دسته‌بندی گروه':'دوره تکرار پیامک';
+  $('smsWeeklyFields').style.display=!manual&&frequency==='weekly'?'block':'none';
+  $('smsMonthlyFields').style.display=!manual&&frequency==='monthly'?'block':'none';
+  $('smsAnnualFields').style.display=!manual&&frequency==='yearly'?'block':'none';
+  $('smsAnnualDayFields').style.display=!manual&&frequency==='yearly'?'block':'none';
+  $('smsTime').closest('.field').style.display=manual?'none':'flex';
+  $('smsTime').required=!manual;
 }
 function editSmsGroup(id){
   const g=(settings.smsGroups||[]).find(x=>String(x.id)===String(id));if(!g)return;
@@ -806,11 +922,11 @@ function editSmsGroup(id){
 }
 function saveSmsGroup(e){
   e.preventDefault();
-  const name=$('smsGroupName').value.trim(),frequency=$('smsFrequency').value,time=$('smsTime').value,message=$('smsMessage').value.trim(),recipients=selectedSmsRecipients();
+  const name=$('smsGroupName').value.trim(),frequency=$('smsFrequency').value,mode=$('smsSendMode').value,time=mode==='manual'?'':$('smsTime').value,message=$('smsMessage').value.trim(),recipients=selectedSmsRecipients();
   if(name.length<2){toast('برای گروه یک نام وارد کن.');$('smsGroupName').focus();return;}
   if(!recipients.length){toast('حداقل یک مخاطب برای این گروه انتخاب کن.');$('smsRecipientList').scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(!message){toast('متن پیامک را وارد کن.');$('smsMessage').focus();return;}
-  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){toast('ساعت ارسال معتبر نیست.');$('smsTime').focus();return;}
+  if(mode!=='manual'&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){toast('ساعت ارسال معتبر نیست.');$('smsTime').focus();return;}
   const old=(settings.smsGroups||[]).find(x=>String(x.id)===String(smsEditorGroupId||$('smsGroupId').value));
   const g={...(old||{}),id:old?.id||('sms_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7)),name,frequency,weekday:Number($('smsWeekday').value),monthDay:Number($('smsMonthDay').value),annualMonth:Number($('smsAnnualMonth').value),annualDay:Number($('smsAnnualDay').value),time,message,mode:$('smsSendMode').value,enabled:old?old.enabled!==false:true,recipients,updatedAt:new Date().toISOString()};
   settings.smsGroups=Array.isArray(settings.smsGroups)?settings.smsGroups:[];
@@ -853,7 +969,7 @@ window.onAndroidSmsPermissionResult=function(granted){
 };
 $('smsNewGroup').onclick=smsMakeNewGroup;
 $('smsCancelGroup').onclick=()=>{smsMakeNewGroup();toast('فرم برای گروه جدید پاک شد.');};
-$('smsFrequency').addEventListener('change',updateSmsPeriodFields);
+$('smsFrequency').addEventListener('change',updateSmsPeriodFields);$('smsSendMode').addEventListener('change',updateSmsPeriodFields);
 $('smsAnnualMonth').addEventListener('change',()=>{const max=Number($('smsAnnualMonth').value)<=6?31:30;const day=Number($('smsAnnualDay').value||1);if(day>max)$('smsAnnualDay').value=String(max);});
 $('smsRecipientSearch').addEventListener('input',renderSmsRecipientList);$('smsRecipientServiceFilter').addEventListener('change',renderSmsRecipientList);
 $('smsSelectAll').onclick=()=>{const visible=[...document.querySelectorAll('.sms-recipient-check')],all=visible.length&&visible.every(x=>x.checked);visible.forEach(x=>{x.checked=!all;const key=smsNormalizePhone(x.dataset.phone);if(all)smsEditingRecipientPhones.delete(key);else smsEditingRecipientPhones.add(key);});$('smsSelectAll').textContent=all?'انتخاب همه':'لغو انتخاب همه';};
@@ -862,13 +978,14 @@ $('smsGroupForm').addEventListener('submit',saveSmsGroup);
 $('smsGroupsList').addEventListener('click',e=>{
   const b=e.target.closest('[data-sms-action]');if(!b)return;const id=b.dataset.id,action=b.dataset.smsAction,g=(settings.smsGroups||[]).find(x=>String(x.id)===String(id));if(!g)return;
   if(action==='edit'){editSmsGroup(id);return;}
+  if(action==='send-now'){if(!window.AndroidSms||typeof window.AndroidSms.sendCampaignImmediately!=='function'){setSmsStatus('برای ارسال فوری، ابتدا نسخهٔ جدید اپ اندرویدی تن‌آرا را نصب کن.');return;}if(!confirm('همین حالا پیامک گروه «'+g.name+'» برای '+(g.recipients||[]).length+' مخاطب ارسال شود؟ هزینه پیامک از اعتبار سیم‌کارت کسر می‌شود.'))return;requestSmsPermissionThen(()=>{const r=smsNativeResult(window.AndroidSms.sendCampaignImmediately(id));setSmsStatus(r.ok?(r.message||'درخواست ارسال فوری ثبت شد.'):(r.message||'ارسال فوری شروع نشد.'));refreshSmsNativeState();refreshSmsLogsAfterSend();});return;}
   if(action==='toggle'){g.enabled=g.enabled===false;g.updatedAt=new Date().toISOString();settingsUpdatedAt=g.updatedAt;saveData();renderSmsGroups();refreshSmsNativeState();toast(g.enabled?'گروه فعال شد.':'گروه متوقف شد.');return;}
   if(action==='delete'){if(!confirm('گروه «'+g.name+'» و زمان‌بندی آن حذف شود؟'))return;settings.smsGroups=settings.smsGroups.filter(x=>String(x.id)!==String(id));settingsUpdatedAt=new Date().toISOString();saveData();renderSmsGroups();refreshSmsNativeState();toast('گروه پیامکی حذف شد.');}
 });
 $('smsPendingList').addEventListener('click',e=>{
   const b=e.target.closest('[data-sms-action="send"]');if(!b)return;const id=String(b.dataset.id||''),g=(settings.smsGroups||[]).find(x=>String(x.id)===id);if(!g)return;
   if(!confirm('پیامک گروه «'+g.name+'» برای '+(g.recipients||[]).length+' مخاطب ارسال شود؟ هزینه پیامک از اعتبار سیم‌کارت کسر می‌شود.'))return;
-  requestSmsPermissionThen(()=>{const r=smsNativeResult(window.AndroidSms.sendCampaignNow(id));setSmsStatus(r.ok?(r.message||'درخواست ارسال پیامک‌ها ثبت شد.'):(r.message||'ارسال شروع نشد.'));refreshSmsNativeState();});
+  requestSmsPermissionThen(()=>{const r=smsNativeResult(window.AndroidSms.sendCampaignNow(id));setSmsStatus(r.ok?(r.message||'درخواست ارسال پیامک‌ها ثبت شد.'):(r.message||'ارسال شروع نشد.'));refreshSmsNativeState();refreshSmsLogsAfterSend();});
 });
 $('smsRequestPermission').onclick=()=>requestSmsPermissionThen(()=>{setSmsStatus('مجوز ارسال پیامک فعال است.');refreshSmsNativeState();});
 $('smsRefreshCustomers').onclick=()=>{renderSmsRecipientList();renderSmsGroups();toast('فهرست مخاطبان به‌روز شد.');};
@@ -878,7 +995,7 @@ $('smsSendTest').onclick=()=>{
   const phone=normalizeContactPhone($('smsTestPhone').value),message=$('smsMessage').value.trim().replace(/\{name\}/g,'آزمایشی');
   if(phone.replace(/\D/g,'').length<8){toast('شماره خودت را برای پیامک آزمایشی وارد کن.');$('smsTestPhone').focus();return;}
   if(!message){toast('ابتدا متن پیامک را در فرم گروه بنویس.');$('smsMessage').focus();return;}
-  requestSmsPermissionThen(()=>{const r=smsNativeResult(window.AndroidSms.sendTestSms(phone,message));setSmsStatus(r.ok?'درخواست ارسال پیامک آزمایشی به '+phone+' ثبت شد. وضعیت نهایی به اپراتور و سیم‌کارت بستگی دارد.':(r.message||'ارسال آزمایشی شروع نشد.'));});
+  requestSmsPermissionThen(()=>{const r=smsNativeResult(window.AndroidSms.sendTestSms(phone,message));setSmsStatus(r.ok?'درخواست ارسال پیامک آزمایشی به '+phone+' ثبت شد. وضعیت نهایی به اپراتور و سیم‌کارت بستگی دارد.':(r.message||'ارسال آزمایشی شروع نشد.'));refreshSmsLogsAfterSend();});
 };
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&activeView==='smsView')refreshSmsNativeState();});
 
